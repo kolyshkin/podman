@@ -884,8 +884,11 @@ func (c *Container) generateSpec(ctx context.Context) (s *spec.Spec, cleanupFunc
 			if err := unix.Getrlimit(unix.RLIMIT_NOFILE, &rlimit); err != nil {
 				logrus.Warnf("Failed to return RLIMIT_NOFILE ulimit %q", err)
 			}
-			if rlimT(rlimit.Cur) < current {
-				current = rlimT(rlimit.Cur)
+			// The soft limit of this process is not meaningful here (Go
+			// runtime raises it to Max-1), and the soft limit can be raised
+			// up to the hard limit without privileges anyway.
+			if rlimT(rlimit.Max) < current {
+				current = rlimT(rlimit.Max)
 			}
 			if rlimT(rlimit.Max) < max {
 				max = rlimT(rlimit.Max)
